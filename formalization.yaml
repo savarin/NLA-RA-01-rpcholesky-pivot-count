@@ -1,12 +1,15 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# Palomar reads this file. Every value below is a placeholder: replace the text, keep the structure.
 version: "v0.4"
 
 project:
-  name: "One plus one is two"
+  name: "A universal pivot count for RPCholesky trace approximation"
   description: >-
-    Placeholder: one paragraph stating the result in words, and what the
-    formalization covers.
+    Let A be an n × n positive semidefinite matrix, and run randomly pivoted Cholesky on it for min(n,
+    ⌈19r/ε⌉) steps. Then the expected trace of the residual is at most 1 + ε times the best rank-r trace
+    error, for every 1 ≤ r ≤ n and every 0 < ε < 1. Apart from the cap at n, the count depends only on r
+    and ε: for r = 10 and ε = 0.1 it is 1,900 pivots, whether A has ten thousand rows or ten million.
+    Earlier general bounds included an extra term growing with the rank. The Lean proof is not yet
+    complete: 16 steps remain open.
   authors:
     - "Ezzeri Esa"
   responsible_maintainers:
@@ -14,66 +17,106 @@ project:
   license: "Apache-2.0"
 
 classification:
-  arxiv: ["math.GM"]
-  msc2020: ["00A05"]
+  arxiv: ["math.NA", "math.PR"]
+  msc2020: ["65F55", "68W20", "15A15"]
 
 sources:
-  - title: "Principia Mathematica, Volume 1"
+  - title: "A linear pivot bound for randomly pivoted Cholesky"
     authors:
-      - "Alfred North Whitehead"
-      - "Bertrand Russell"
+      - "Ezzeri Esa"
+    type: "original-proof"
+    id: "https://github.com/savarin/NLA-RA-01-rpcholesky-pivot-count"
+    location: "paper/paper.pdf and the Lean development in this repository"
+    relationship: "other"
+    author_endorsement: "participated"
+    note: >-
+      The paper proves the RA-01 bound with C = 19. The Lean development states it
+      and reduces it to 16 open steps, each listed in BLUEPRINT.md.
+      GPT 6.3 Astra constructs the proof. Claude Opus 5.5 formalizes it in Lean. The author
+      directs the research, verification and exposition. The proof has not been examined in
+      depth by human experts; the novelty of its ideas has not been established.
+  - title: "RA-01: Optimal pivot count for RPCholesky trace approximation"
+    authors:
+      - "Alex Townsend (catalog maintainer)"
     type: "other"
-    id: "Placeholder: an arXiv, DOI or catalog identifier"
-    location: "Proposition *54.43"
+    id: "https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/randomized-and-low-rank-approximation/RA-01"
+    location: "Problem statement, catalog revision a80a92e"
+    relationship: "other"
+    note: >-
+      The catalog entry supplies the statement, including the pivot law, the
+      zero convention, the step count and the eigenvalue tail.
+  - title: "Iterated-logarithmic pivot bounds for randomly pivoted Cholesky"
+    authors:
+      - "Diar Heidary"
+    type: "other"
+    id: "Submitted manuscript, 29 September 2026, distributed with the catalog entry as RA-01.pdf"
+    location: "Sections 2-5 and 7"
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
-      Placeholder: where the problem was posed, and how this source relates
-      to the formal statement.
+      The written proof builds on this manuscript's occupation interpolation,
+      terminal completion and ridge comparison, and includes the arguments it
+      needs.
 
 status:
   scope: >-
-    Placeholder: exactly what is proved, and what remains open.
-  sorry_count: 0
+    The full RA-01 bound with C = 19 is stated in Lean. Proved in Lean:
+    Theorem 1.2 from Lemmas 2.1 and 6.1, Lemma 2.1 itself, Proposition 1.3
+    from Lemmas 3.1, 4.1 and 5.1, and the drift and step-count arguments of
+    Lemma 6.1. Open in Lean: 16 steps, among them Lemmas 3.1, 4.1 and 5.1
+    (5.1 needs complex Gaussian vectors, which Mathlib lacks).
+  sorry_count: 16
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: "Result.main_theorem"
+    - declaration: "NLA.RA01.rpcholesky_universal_pivot_count"
       file: "lean/Solution.lean"
-      sorry_count: 0
+      sorry_count: 16
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
 
 automation:
   methods:
     - method: "agent"
-      models: ["Placeholder: model names"]
-      framework: "Placeholder: the agent framework"
+      models: ["GPT 6.3 Astra", "Claude Opus 5.5"]
+      framework: "Codex and Claude Code"
       tool_setup: >-
-        Placeholder: the tools the agents used.
+        Agents constructed, reviewed and wrote up the proof, and wrote the Lean formalization,
+        checked with full Lake builds, the boundary and axiom checks and Comparator.
       prompting_notes: >-
-        Placeholder: what the agents were given.
+        The agents were given the catalog problem, the reviewed proof sources and this
+        repository's conventions.
   notes: >-
-    Placeholder: who did what, human and AI.
+    GPT 6.3 Astra constructs the proof. Claude Opus 5.5 formalizes it in Lean. The author directs the research, verification and exposition. The proof has not been examined in depth by human experts; the novelty of its ideas has not been established.
 
 fidelity:
   divergences: >-
-    Placeholder: every way the Lean statement differs from the source
-    statement, or "none".
+    Four, none weakening the source. (1) The Lean statement names C = 19
+    instead of asserting that some C >= 1 exists; the existential form is
+    Proof.exists_universal_pivot_count. (2) The expectation over the adaptive
+    pivots is written as a finite recursion over the pivot choices, with the
+    pivot probabilities (R_t)_jj / tr R_t taken as real parts. (3) tau_r(A)
+    sums Mathlib's decreasing, zero-based eigenvalues with index at least r.
+    (4) The ceiling is the natural-number ceiling, which agrees with the real
+    ceiling on the positive number 19 r / eps.
 
 review:
   status: "agent-reviewed"
   reviewers:
-    - "Placeholder"
+    - "GPT 6.3 Astra"
+    - "Claude Opus 5.5"
   notes: >-
-    Placeholder: what was reviewed, by whom, and which checks passed.
+    The Lean proof is not finished: 16 steps are open (BLUEPRINT.md). The written proof was reviewed
+    twice by AI agents and the final paper passed two fresh-reader tests by AI agents; see reviews/.
+    No human review.
 
 alignment:
-  namespace: "Result"
+  namespace: "NLA.RA01"
   statements:
-    - source: "Placeholder: the source statement"
-      lean: "Result.main_theorem"
+    - source: "OpenProblemsInNLA RA-01, problem statement"
+      lean: "NLA.RA01.rpcholesky_universal_pivot_count"
       module: "Solution"
-      status: "proved"
+      status: "in-progress"
       note: >-
-        Placeholder: how the Lean theorem matches the source.
+        The source asks for some universal constant; the Lean theorem fixes
+        C = 19. See fidelity.divergences.

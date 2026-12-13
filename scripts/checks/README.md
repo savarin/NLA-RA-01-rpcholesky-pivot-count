@@ -4,4 +4,5 @@ Scripts that test a claim numerically: a constant, a sign, an example. They are 
 Each script says in its docstring which statement it tests, prints what it checked, and exits with a
 nonzero status if a check fails. The paper cites a script only as evidence, by its path.
 
-Placeholder: the example result needs none.
+None yet. The paper cites no numerical evidence. The second review of the proof (`reviews/`)
+enumerated every pivot order for 160 random matrices; its scripts were not kept.
