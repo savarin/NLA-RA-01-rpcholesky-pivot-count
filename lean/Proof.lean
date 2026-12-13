@@ -7,11 +7,20 @@ Authors: Ezzeri Esa
 module
 
 public import Proof.Defs
-public import Proof.ExampleLemma
+public import Proof.TraceFacts
+public import Proof.Reduction
+public import Proof.Expectation
+public import Proof.OccupationBound
+public import Proof.ConditionalMean
+public import Proof.GaussianSum
+public import Proof.LikelihoodBound
+public import Proof.TailBound
 public import Proof.Main
 
 /-!
 # Proof library
 
-Root module: imports every file under `lean/Proof/`: `Defs`, one file per paper lemma, and `Main`.
+Root module: imports every file under `lean/Proof/`: `Defs`, the supporting `TraceFacts` and
+`Expectation`, one file per paper lemma (`Reduction`, `OccupationBound`, `ConditionalMean`,
+`GaussianSum`, `LikelihoodBound`, `TailBound`), and `Main`.
 -/
