@@ -1,4 +1,4 @@
 {
-  "before": "theorem main_theorem : (1 : ℝ) + 1 = 2 := by",
-  "after": "theorem main_theorem : (1 : ℝ) + 1 = 3 := by"
+  "before": "expectedResidualTrace (min n ⌈19 * (r : ℝ) / ε⌉₊) A ≤",
+  "after": "expectedResidualTrace (min n ⌈19 * (r : ℝ)⌉₊) A ≤"
 }
