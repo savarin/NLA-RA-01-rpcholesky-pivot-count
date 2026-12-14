@@ -8,10 +8,6 @@
 \newcommand{\KL}{D_{\mathrm{KL}}}
 \newcommand{\rk}{\operatorname{rank}}
 \DeclareMathOperator{\tr}{tr}
-% \leanplanned{Proof/X.lean}: like \lean, for a statement whose Lean file is planned but not yet
-% written. BLUEPRINT.md lists it as not started.
-\newcommand{\leanplanned}[1]{\par\nobreak\hfill{\footnotesize\upshape Lean: planned,
-  \texttt{lean/#1}}\par}
 % A named step inside a long proof.
 \newcommand{\step}[1]{\par\smallskip\noindent\textit{#1}\enspace}
 
@@ -136,7 +132,7 @@ If $\rk A>r$, then
 \begin{equation}\label{key}
                 \sum_{|S|=r,\ \nu(S)>0}\frac{\mu(S)^2}{\nu(S)}\le e^{7r}.
 \end{equation}
-\leanplanned{Proof/LikelihoodBound.lean}
+\lean{Proof/LikelihoodBound.lean}
 \end{proposition}
 
 In the example the right side is $e^{14}\approx1.2\cdot10^6$, far above $145/144$. The proof needs
@@ -189,9 +185,8 @@ claim.
 
 % Name the reader, and what they need.
 This note is for readers who know Schur complements, the Kullback--Leibler divergence and
-complex Gaussian vectors. No knowledge of Lean is needed. The Lean files state
-Theorem~\ref{thm:main} and derive it from Lemmas~\ref{lem:reduction} and~\ref{lem:tail}, whose
-Lean proofs are still open. Sections~\ref{sec:occ}--\ref{sec:gauss} are not yet formalized.
+complex Gaussian vectors. No knowledge of Lean is needed. The Lean files prove
+Theorem~\ref{thm:main} in full, and each lemma names its Lean file.
 
 \section{Reduction}\label{sec:reduction}
 
@@ -302,7 +297,7 @@ At the root, writing $M_S$ for this mean,
 \begin{equation}\label{occ}
               \mu(S)^2\le 4^{r-1}\det M_S\prod_{j\in S}(M_S)_{jj}.
 \end{equation}
-\leanplanned{Proof/OccupationBound.lean}
+\lean{Proof/OccupationBound.lean}
 \end{lemma}
 
 For our pair, $\mu(S)^2=25/144$. The right side of \eqref{occ} is
@@ -502,7 +497,7 @@ For every supported $S$, with $B_0=A(A+(\tau/r)I)^{-1}$,
         \det M_S\le e^r\nu(S),\qquad
         \tr\big((B_0)_{SS}^{-1}M_S\big)\le r .
 \end{equation}
-\leanplanned{Proof/ConditionalMean.lean}
+\lean{Proof/ConditionalMean.lean}
 \end{lemma}
 
 \begin{proof}
@@ -660,7 +655,7 @@ let $M_S\succ0$ satisfy $\tr(B_{SS}^{-1}M_S)\le r$. Then
 \[
                  \sum_S \prod_{i\in S}(M_S)_{ii}\le (8e^2)^r .
 \]
-\leanplanned{Proof/GaussianSum.lean}
+\lean{Proof/GaussianSum.lean}
 \end{lemma}
 
 \begin{proof}

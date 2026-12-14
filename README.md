@@ -1,34 +1,31 @@
 # NLA-RA-01: optimal pivot count for RPCholesky trace approximation
 
-Problem RA-01 of OpenProblemsInNLA asks: is there one constant C such that randomly pivoted
-Cholesky (RPCholesky), run for min(n, ⌈C r / ε⌉) steps on any n × n positive-semidefinite matrix,
-leaves an expected residual trace at most (1 + ε) times the best rank-r trace error? This
-repository answers yes, with C = 19, and holds the answer twice:
-
-    paper/   the proof for people: paper/paper.pdf, 14 pages
-    lean/    the statement for Lean, and the start of its proof
-
-The two halves share names. Each lemma in the paper names its Lean file: Lemma 6.1, "Tail bound",
-lives in `lean/Proof/TailBound.lean`. `BLUEPRINT.md` lists every pair. The constant 19 is enough;
-whether it is optimal is not claimed.
+Randomly pivoted Cholesky, run for min(n, ⌈19r/ε⌉) steps on any n × n positive-semidefinite
+matrix, leaves an expected residual trace at most 1 + ε times the best rank-r trace error, for
+every rank 1 ≤ r ≤ n and tolerance 0 < ε < 1. This answers problem RA-01 of OpenProblemsInNLA,
+which asks whether some constant C works in place of 19. The [paper](paper/paper.pdf) proves it,
+and the Lean proof in `lean/` checks it. The constant 19 is enough; it is not claimed to be the
+smallest.
 
 ## Status
 
 | Part | State |
 |---|---|
-| Paper | final; two readability passes, merged and re-checked; two independent AI readers found no step to reconstruct; the proof it presents passed two independent AI reviews (`reviews/`); no human review |
-| Lean statement, `lean/Challenge.lean` | written, with C = 19; the statement-only boundary check passes |
-| Lean proof | outline complete: Theorem 1.2 follows from Lemmas 2.1 and 6.1, and Proposition 1.3 from Lemmas 3.1, 4.1 and 5.1; 16 steps open, each listed in `BLUEPRINT.md` |
+| Paper | final, 14 pages (`paper/paper.tex`, SHA-256 `76e540c5…`); its mathematics checked line by line by an AI agent, and two independent AI reader tests found no step to reconstruct; no human review. Which revision each audit read: [reviews/README.md](reviews/README.md) |
+| Lean statement, `lean/Challenge.lean` | written, with C = 19; the boundary check passes (1ac2feb, 2026-12-14) |
+| Lean proof | proved, using only the three standard axioms (1ac2feb, 2026-12-14) |
 
 | Paper | Lean file | Proof |
 |---|---|---|
-| Theorem 1.2 | `lean/Proof/Main.lean` | proved from Lemmas 2.1 and 6.1 |
-| Proposition 1.3, Likelihood bound | `lean/Proof/LikelihoodBound.lean` | proved from 3.1, 4.1 and 5.1; three facts about B₀ open |
-| Lemma 2.1, Reduction | `lean/Proof/Reduction.lean` | proved; its support fact open |
-| Lemma 3.1, Occupation bound | `lean/Proof/OccupationBound.lean` | stated, open |
-| Lemma 4.1, Conditional mean | `lean/Proof/ConditionalMean.lean` | stated, open |
-| Lemma 5.1, Gaussian sum | `lean/Proof/GaussianSum.lean` | stated, open (needs complex Gaussian vectors, not in Mathlib) |
-| Lemma 6.1, Tail bound | `lean/Proof/TailBound.lean` | assembled; phases (a) and (d) proved from open steps, (b) and (c) open |
+| Lemma 2.1, Reduction | `lean/Proof/Reduction.lean` | proved |
+| Lemma 3.1, Occupation bound | `lean/Proof/OccupationBound.lean` | proved |
+| Lemma 4.1, Conditional mean | `lean/Proof/ConditionalMean.lean` | proved |
+| Lemma 5.1, Gaussian sum | `lean/Proof/GaussianSum.lean` | proved |
+| Proposition 1.3, Likelihood bound | `lean/Proof/LikelihoodBound.lean` | proved |
+| Lemma 6.1, Tail bound | `lean/Proof/TailBound.lean` | proved |
+| Theorem 1.2 | `lean/Proof/Main.lean` | proved |
+
+Supporting facts have files of their own, listed in [BLUEPRINT.md](BLUEPRINT.md).
 
 ## Main results
 
@@ -39,54 +36,35 @@ whether it is optimal is not claimed.
 
 The catalog asks only for some constant; `Proof.exists_universal_pivot_count` derives that form.
 
-## What is here
+## How to check it
 
-The tree of the `math` template, filled in for RA-01:
+`lean/Challenge.lean` is the only file to trust: 28 lines of Lean that define the pivot update,
+the expected residual trace and the eigenvalue tail, then state the theorem. Everything else is
+checked by machine:
 
-    paper/paper.tex        the paper; paper.pdf is built from it
-    paper/figures/         phases.tex (the proof by step count)
-    lean/Challenge.lean    the statement alone, with one proof hole
-    lean/Solution.lean     the same statement, proved from the library
-    lean/Proof/            Defs, TraceFacts, Reduction, TailBound, Main
-    comparator.json        checks NLA.RA01.rpcholesky_universal_pivot_count; the three standard axioms
-    scripts/               the boundary check, the negative control and Comparator
-    reviews/               the two reviews of the proof this paper ports
-
-## Trust boundary
-
-`lean/Challenge.lean` is the only Lean file a reader has to trust: it imports only Mathlib,
-defines inline the three terms it uses (`pivotStep`, `expectedResidualTrace`, `tailEigenvalueSum`)
-and leaves one proof hole. `lean/Solution.lean` repeats it word for word and proves it from
-`lean/Proof/`; once the open statements are proved, Comparator checks that it uses only
-`propext`, `Quot.sound` and `Classical.choice`.
-
-## Build and verify
-
-    lake exe cache get
-    lake build
-    python3 scripts/check_boundary.py --challenge-only   # while proofs are open
-    python3 scripts/check_boundary.py                    # once they are closed
-    bash scripts/negative_control.sh                     # requires ⌈19 r⌉ steps to be rejected
-    cd paper && latexmk -pdf paper.tex
+    lake exe cache get && lake build
+    python3 scripts/check_boundary.py
+    bash scripts/negative_control.sh      # must reject ⌈19r⌉ steps in place of ⌈19r/ε⌉
 
 ## Verification
 
+Each check on record, with its revision and date. No Lean or build file changed after 1ac2feb;
+later commits change only the records and the paper.
+
 | Revision | Toolchain | Build | Boundary check | Negative control | Date |
 |---|---|---|---|---|---|
-| before the first RA-01 commit | v4.37.0-rc1 | not yet run | not yet run | not yet (proofs open) | 2026-12-13 |
-| 140de02 (Lean as committed) | v4.37.0-rc1 | 5,543 jobs, 14.9 s; 16 steps open | statement only: passed | not yet (proofs open) | 2026-12-13 |
+| 140de02 (Lean as committed, 16 steps open) | v4.37.0-rc1 | 5,543 jobs, 14.9 s | statement only: passed | not yet (proofs open) | 2026-12-13 |
+| 1ac2feb (finished proof) | v4.37.0-rc1 | 6,295 jobs, 26 s; all 31 project modules rebuilt | full: passed; axioms propext, Classical.choice, Quot.sound | baseline accepted; ⌈19 r⌉ rejected (LOCAL=1, no sandbox) | 2026-12-14 |
 
 ## Novelty and audience
 
-The catalog lists RA-01 as partially resolved: the best general bounds before this one add to
-r/ε a term growing with the rank. The proof builds on a manuscript the catalog records (cited in
-the paper) and makes no priority claim. It has been checked by two independent AI reviews, not
-yet by human experts, and its novelty has not been established. The paper is for readers who know
-Schur complements, the Kullback–Leibler divergence and complex Gaussian vectors.
-
-## Template
-
-Made from the `math` template. Fixes to the template arrive with `git pull template main`.
+Before this proof the catalog listed RA-01 as partially resolved: the best general bounds added
+to r/ε a term growing with the rank. The catalog now lists it as solved (pull request #443). The
+proof builds on a manuscript the catalog records (cited in the paper) and makes no priority claim.
+GPT 6.3 Astra constructs the proof. Claude Opus 5.5 formalizes it in Lean. It has been checked by
+AI agents (see [reviews/](reviews/README.md)), not yet by human experts, and its novelty has not
+been established. The paper is for readers who know Schur complements, the Kullback–Leibler
+divergence and complex Gaussian vectors.
 
 ## License
 

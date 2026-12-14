@@ -4,12 +4,12 @@ version: "v0.4"
 project:
   name: "A universal pivot count for RPCholesky trace approximation"
   description: >-
-    Let A be an n × n positive semidefinite matrix, and run randomly pivoted Cholesky on it for min(n,
-    ⌈19r/ε⌉) steps. Then the expected trace of the residual is at most 1 + ε times the best rank-r trace
-    error, for every 1 ≤ r ≤ n and every 0 < ε < 1. Apart from the cap at n, the count depends only on r
-    and ε: for r = 10 and ε = 0.1 it is 1,900 pivots, whether A has ten thousand rows or ten million.
-    Earlier general bounds included an extra term growing with the rank. The Lean proof is not yet
-    complete: 16 steps remain open.
+    Let A be an n × n positive semidefinite matrix, r a rank with 1 ≤ r ≤ n and ε a tolerance with
+    0 < ε < 1, and run randomly pivoted Cholesky on A for min(n, ⌈19r/ε⌉) steps. Then the expected
+    trace of the residual is at most 1 + ε times the best rank-r trace error. Apart from the cap at
+    n, the count depends only on r and ε: for r = 10 and ε = 0.1 it is 1,900 pivots, whether A has
+    ten thousand rows or ten million. This proves a conjecture of Epperly; the best earlier general
+    bounds exceeded r/ε by r times a fourfold iterated logarithm of r.
   authors:
     - "Ezzeri Esa"
   responsible_maintainers:
@@ -26,12 +26,11 @@ sources:
       - "Ezzeri Esa"
     type: "original-proof"
     id: "https://github.com/savarin/NLA-RA-01-rpcholesky-pivot-count"
-    location: "paper/paper.pdf and the Lean development in this repository"
+    location: "paper/paper.pdf and the Lean proof in this repository"
     relationship: "other"
     author_endorsement: "participated"
     note: >-
-      The paper proves the RA-01 bound with C = 19. The Lean development states it
-      and reduces it to 16 open steps, each listed in BLUEPRINT.md.
+      The paper proves the RA-01 bound with C = 19, and the Lean proof formalizes it in full.
       GPT 6.3 Astra constructs the proof. Claude Opus 5.5 formalizes it in Lean. The author
       directs the research, verification and exposition. The proof has not been examined in
       depth by human experts; the novelty of its ideas has not been established.
@@ -45,6 +44,16 @@ sources:
     note: >-
       The catalog entry supplies the statement, including the pivot law, the
       zero convention, the step count and the eigenvalue tail.
+  - title: "A new analysis of the randomly pivoted Cholesky algorithm"
+    authors:
+      - "Ethan N. W. Epperly"
+    type: "paper"
+    id: "arXiv:2608.20633"
+    location: "Section 1.2, the conjecture after Eq. (1.5)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Poses the conjecture that this formalization proves.
   - title: "Iterated-logarithmic pivot bounds for randomly pivoted Cholesky"
     authors:
       - "Diar Heidary"
@@ -60,18 +69,16 @@ sources:
 
 status:
   scope: >-
-    The full RA-01 bound with C = 19 is stated in Lean. Proved in Lean:
-    Theorem 1.2 from Lemmas 2.1 and 6.1, Lemma 2.1 itself, Proposition 1.3
-    from Lemmas 3.1, 4.1 and 5.1, and the drift and step-count arguments of
-    Lemma 6.1. Open in Lean: 16 steps, among them Lemmas 3.1, 4.1 and 5.1
-    (5.1 needs complex Gaussian vectors, which Mathlib lacks).
-  sorry_count: 16
+    Theorem 1.2 in full, with C = 19: every complex Hermitian positive-semidefinite
+    matrix of every size, every integer 1 ≤ r ≤ n and every 0 < ε < 1. Nothing in it
+    is left open.
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
     - declaration: "NLA.RA01.rpcholesky_universal_pivot_count"
       file: "lean/Solution.lean"
-      sorry_count: 16
+      sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
 
@@ -106,9 +113,12 @@ review:
     - "GPT 6.3 Astra"
     - "Claude Opus 5.5"
   notes: >-
-    The Lean proof is not finished: 16 steps are open (BLUEPRINT.md). The written proof was reviewed
-    twice by AI agents and the final paper passed two fresh-reader tests by AI agents; see reviews/.
-    No human review.
+    Two AI reviews checked the written proof before the paper existed. On the paper,
+    the agent that assembled the merged revision checked its mathematics, and two
+    independent AI reader tests read the round-two revision; reviews/README.md names the
+    revision and scope of each. The Lean statement passed the full boundary and axiom
+    check and the negative control at 1ac2feb on 2026-12-14, run locally on macOS
+    without Comparator's Linux sandbox. No human review.
 
 alignment:
   namespace: "NLA.RA01"
@@ -116,7 +126,7 @@ alignment:
     - source: "OpenProblemsInNLA RA-01, problem statement"
       lean: "NLA.RA01.rpcholesky_universal_pivot_count"
       module: "Solution"
-      status: "in-progress"
+      status: "proved"
       note: >-
         The source asks for some universal constant; the Lean theorem fixes
         C = 19. See fidelity.divergences.
