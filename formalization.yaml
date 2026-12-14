@@ -4,9 +4,10 @@ version: "v0.4"
 project:
   name: "A universal pivot count for RPCholesky trace approximation"
   description: >-
-    Let A be an n × n positive semidefinite matrix, r a rank with 1 ≤ r ≤ n and ε a tolerance with
+    Let A be an n × n complex Hermitian positive-semidefinite matrix, r a rank with 1 ≤ r ≤ n and ε a tolerance with
     0 < ε < 1, and run randomly pivoted Cholesky on A for min(n, ⌈19r/ε⌉) steps. Then the expected
-    trace of the residual is at most 1 + ε times the best rank-r trace error. Apart from the cap at
+    trace of the residual is at most 1 + ε times the best rank-r trace error, the sum of all but the r largest eigenvalues
+    of A. Apart from the cap at
     n, the count depends only on r and ε: for r = 10 and ε = 0.1 it is 1,900 pivots, whether A has
     ten thousand rows or ten million. This proves a conjecture of Epperly; the best earlier general
     bounds exceeded r/ε by r times a fourfold iterated logarithm of r.
@@ -112,11 +113,12 @@ review:
   reviewers:
     - "GPT 6.3 Astra"
     - "Claude Opus 5.5"
+    - "GPT 6.1 Sol"
   notes: >-
     Two AI reviews checked the written proof before the paper existed. On the paper,
-    the agent that assembled the merged revision checked its mathematics, and two
-    independent AI reader tests read the round-two revision; reviews/README.md names the
-    revision and scope of each. The Lean statement passed the full boundary and axiom
+    GPT 6.1 Sol assembled the merged revision, checked its mathematics and ran its first
+    reader test; two later independent reader tests read two cuts of the round-two
+    revision, and the second passed. reviews/README.md names the revision and scope of each. The Lean statement passed the full boundary and axiom
     check and the negative control at 1ac2feb on 2026-12-14, run locally on macOS
     without Comparator's Linux sandbox. No human review.
 

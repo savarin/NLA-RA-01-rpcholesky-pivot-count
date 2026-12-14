@@ -61,8 +61,10 @@ Yes, with $C=19$. Let $A$, $r$ and $\varepsilon$ be as in Question~\ref{q:main}.
 \lean{Solution.lean}
 \end{theorem}
 
-The question asks only whether some universal constant exists; the proof gives $C=19=10+9$, one term for each of
-its two phases, and does not show that $19$ is the smallest constant that works, which remains open
+The question asks only whether some universal constant exists; the proof gives $C=19$: $10r$ pivots bring the
+expected trace of the residual to at most $9\tau$, then $\lceil 9r/\varepsilon\rceil$ more bring it to
+$(1+\varepsilon)\tau$, and $10r\le 10r/\varepsilon$ because $\varepsilon<1$ (Section~\ref{sec:pivot}). The
+proof does not show that $19$ is the smallest constant that works, which remains open
 (Section~\ref{sec:open}).
 
 \subsection*{The idea}
@@ -185,8 +187,9 @@ claim.
 
 % Name the reader, and what they need.
 This note is for readers who know Schur complements, the Kullback--Leibler divergence and
-complex Gaussian vectors. No knowledge of Lean is needed. The Lean files prove
-Theorem~\ref{thm:main} in full, and each lemma names its Lean file.
+complex Gaussian vectors. No knowledge of Lean is needed. The Lean files in the
+repository \texttt{NLA-RA-01-rpcholesky-pivot-count} prove a formal version of
+Theorem~\ref{thm:main}, stated in \texttt{lean/Challenge.lean}; each lemma names its Lean file.
 
 \section{Reduction}\label{sec:reduction}
 

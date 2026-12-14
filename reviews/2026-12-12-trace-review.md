@@ -8,7 +8,8 @@
    builds on (SHA-256 `ae4d35e2…`). This repository did not exist yet, so the review has no
    revision here.
 3. **Who.** An AI reviewer in the session that produced the proof, independent of the agent that
-   wrote it. Record: `reviews/RA-01.txt` of that session, SHA-256 `f554ffec…`.
+   wrote it. Record, not included in this repository: `reviews/RA-01.txt` of that session, SHA-256
+   `f554ffec…`.
 4. **What was checked**, by hand, block by block: the scope against the catalog statement; the
    reduction (rank drops by one, exhaustion, positive minors on supported sets); the entropy
    recursion behind the Occupation bound, including `0 < x_j < 1`, the KL grouping and the

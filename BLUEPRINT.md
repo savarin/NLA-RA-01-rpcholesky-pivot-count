@@ -1,6 +1,6 @@
 # Blueprint
 
-The plan for the Lean proof, written before the proof. Each paper lemma maps to one Lean file;
+The plan for the Lean proof, written before the proof and updated once it was complete. Each paper lemma maps to one Lean file;
 supporting facts have files of their own.
 
 ## Target
@@ -90,11 +90,6 @@ gives `𝔼 tr R_19 ≈ 1 + 1.7·10⁻⁶ > (1 + ε) τ` for small `ε`.
 
 ## Pitfalls
 
-- The skeleton this was migrated from (`nla-ra01`) used the namespace `RA01` for the library, so
-  inside `namespace NLA.RA01` the name `RA01.x` resolved to `NLA.RA01.x` and needed `_root_`. The
-  template's `Proof` namespace removes the clash.
-- Its `lake-manifest.json` carried another project's package name (`«hlawka-schatten»`) while its
-  lakefile said `nla-ra01`; here both say `nla-ra-01`.
 - Mathlib's `IsHermitian.eigenvalues₀` is decreasing and zero-based, so `τ_r` sums indices `j ≥ r`.
 - Lean divides by zero to zero. The recursion divides by `tr R` only when `R ≠ 0`, and for
   positive-semidefinite `R ≠ 0` the trace is positive. The ridge matrix `B₀` divides `τ` by `r`: at

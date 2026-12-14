@@ -2,9 +2,9 @@
 
 1. **Verdict:** correct after fixes.
 2. **What was read:** the merged revision, `paper.tex`, 896 lines, SHA-256
-   `e8f9a8692d31bf44364dc1a4870242cf3d1f4e1c03f973a24149c4ee7b4f6abe`.
-3. **Who:** Codex, the AI agent that assembled this revision from two readability passes; it took
-   no part in writing the proof. Not a human review.
+   `e8f9a8692d31bf44364dc1a4870242cf3d1f4e1c03f973a24149c4ee7b4f6abe` (kept in `revisions/merged-e8f9a869.tex`).
+3. **Who:** GPT 6.1 Sol assembled this revision from two readability passes and fixed two errors
+   in it; this is its own check of that revision, not an independent one. Not a human review.
 4. **What was checked:** the 33 passages that add or change reasoning, by hand, each against the
    reviewed proof it came from. Two errors in the earlier text were fixed in this revision: a
    summary dropped the factor 4^(r−1), and Lemma 5.1's integral mishandled a zero eigenvalue.
