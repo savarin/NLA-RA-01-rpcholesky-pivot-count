@@ -16,7 +16,7 @@ If `rank A > r`, then `∑_{|S| = r, ν(S) > 0} μ(S)² / ν(S) ≤ e^{7r}`.
 
 Proved here from the Occupation bound (3.1), the Conditional mean (4.1) and the Gaussian sum (5.1),
 applied with `B = B₀` to the family of supported sets, together with the facts the paper's proof
-states about `B₀`: `0 ⪯ B₀ ⪯ I` and `tr B₀ ≤ 2r` (open; they follow by diagonalizing `A`).
+states about `B₀`: `0 ⪯ B₀ ⪯ I` and `tr B₀ ≤ 2r` by diagonalizing `A`.
 -/
 
 @[expose] public section
@@ -28,20 +28,65 @@ open scoped ComplexOrder
 
 variable {n : ℕ}
 
+/-- The zero regularizer can occur for r = 0 or when the tail vanishes.
+Lean returns zero for the inverse of a singular matrix. -/
+lemma ridgeMatrix_zero_reg {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef) {r : ℕ}
+    (hz : tailEigenvalueSum A hA.1 r / r = 0) :
+    ridgeMatrix A hA.1 r = 0 ∨ ridgeMatrix A hA.1 r = 1 := by
+  simp only [ridgeMatrix, hz, Complex.ofReal_zero, zero_smul, add_zero]
+  rcases Matrix.nonsing_inv_cancel_or_zero A with h | h
+  · exact Or.inr h.2
+  · exact Or.inl (by rw [h, Matrix.mul_zero])
+
 /-- `B₀ ⪰ 0`. -/
 theorem ridgeMatrix_posSemidef {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef) (r : ℕ) :
     (ridgeMatrix A hA.1 r).PosSemidef := by
-  sorry
+  rcases (div_nonneg (tailEigenvalueSum_nonneg hA r) (Nat.cast_nonneg r)).eq_or_lt with h | h
+  · rcases ridgeMatrix_zero_reg hA h.symm with he | he
+    · rw [he]; exact PosSemidef.zero
+    · rw [he]; exact PosSemidef.one
+  rw [ridgeMatrix, ridge_spectral hA h]
+  exact inBasis_psd _ _ fun i => div_nonneg (hA.eigenvalues_nonneg i)
+    (add_nonneg (hA.eigenvalues_nonneg i) h.le)
 
 /-- `B₀ ⪯ I`. -/
 theorem one_sub_ridgeMatrix_posSemidef {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef)
     (r : ℕ) : (1 - ridgeMatrix A hA.1 r).PosSemidef := by
-  sorry
+  rcases (div_nonneg (tailEigenvalueSum_nonneg hA r) (Nat.cast_nonneg r)).eq_or_lt with h | h
+  · rcases ridgeMatrix_zero_reg hA h.symm with he | he
+    · rw [he, sub_zero]; exact PosSemidef.one
+    · rw [he, sub_self]; exact PosSemidef.zero
+  rw [ridgeMatrix, ridge_spectral hA h, ← inBasis_one hA.1.eigenvectorUnitary, ← inBasis_sub]
+  refine inBasis_psd _ _ fun i => sub_nonneg.mpr ?_
+  exact div_le_one_of_le₀ (le_add_of_nonneg_right h.le)
+    (add_nonneg (hA.eigenvalues_nonneg i) h.le)
 
-/-- `tr B₀ ≤ r + (r/τ) ∑_{j > r} λ_j(A) = 2r` when `rank A > r` (so that `τ > 0`). -/
+/-- `tr B₀ ≤ r + (r/τ) ∑_{j > r} λ_j(A) = 2r` when `1 ≤ r < rank A`. -/
 theorem trace_ridgeMatrix_le {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef) {r : ℕ}
-    (hrank : r < A.rank) : (trace (ridgeMatrix A hA.1 r)).re ≤ 2 * r := by
-  sorry
+    (hr : 1 ≤ r) (hrank : r < A.rank) : (trace (ridgeMatrix A hA.1 r)).re ≤ 2 * r := by
+  let ξ := tailEigenvalueSum A hA.1 r / r
+  have hτ := tailEigenvalueSum_pos hA hrank
+  have hξ : 0 < ξ := div_pos hτ (by exact_mod_cast (show 0 < r from hr))
+  let f := fun i => hA.1.eigenvalues i / (hA.1.eigenvalues i + ξ)
+  have h1 : ∑ i ∈ headIndices n r, f i ≤ (r : ℝ) := by
+    calc
+      _ ≤ ∑ _i ∈ headIndices n r, (1 : ℝ) :=
+        Finset.sum_le_sum fun i _ => div_le_one_of_le₀ (le_add_of_nonneg_right hξ.le)
+          (add_nonneg (hA.eigenvalues_nonneg i) hξ.le)
+      _ ≤ r := by simpa using (Nat.cast_le (α := ℝ)).mpr (card_headIndices_le n r)
+  have h2 : ∑ i ∈ (headIndices n r)ᶜ, f i ≤ (r : ℝ) := by
+    calc
+      _ ≤ ∑ i ∈ (headIndices n r)ᶜ, hA.1.eigenvalues i / ξ :=
+        Finset.sum_le_sum fun i _ => div_le_div_of_nonneg_left (hA.eigenvalues_nonneg i) hξ
+          (le_add_of_nonneg_left (hA.eigenvalues_nonneg i))
+      _ = r := by
+        rw [← Finset.sum_div, ← tail_eq_sum_compl]
+        unfold ξ
+        field_simp
+  rw [ridgeMatrix, ridge_spectral hA hξ, trace_inBasis,
+    ← Finset.sum_add_sum_compl (headIndices n r),
+    two_mul]
+  exact add_le_add h1 h2
 
 /-- The numerical step: `4^{r-1} e^r (8e²)^r ≤ e^{7r}`, since `32 ≤ e⁴`. -/
 theorem likelihood_constant (r : ℕ) :
@@ -76,6 +121,9 @@ theorem likelihood_bound {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef) {r
     (hrank : r < A.rank) :
     ∑ S ∈ (Finset.univ.powersetCard r).filter (fun S => 0 < volumeLaw A hA.1 S),
       pivotLaw A S ^ 2 / volumeLaw A hA.1 S ≤ Real.exp (7 * r) := by
+  rcases Nat.eq_zero_or_pos r with h0 | hr
+  · subst r
+    simp [Finset.sum_filter, volumeLaw, esymmEigenvalues, pivotLaw, orderWeight, principal]
   set F := (Finset.univ.powersetCard r).filter (fun S => 0 < volumeLaw A hA.1 S) with hFdef
   set G := F.filter (fun S => 0 < pivotLaw A S) with hGdef
   have memG : ∀ S ∈ G, S.card = r ∧ 0 < volumeLaw A hA.1 S ∧ 0 < pivotLaw A S := by
@@ -114,7 +162,7 @@ theorem likelihood_bound {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.PosSemidef) {r
   -- Lemma 5.1 with `B = B₀`.
   have h3 : ∑ S ∈ G, ∏ i ∈ S, (rootMean A S i i).re ≤ (8 * Real.exp 2) ^ r := by
     refine gaussian_sum (ridgeMatrix_posSemidef hA r) (one_sub_ridgeMatrix_posSemidef hA r)
-      (trace_ridgeMatrix_le hA hrank) G (fun S hS => ⟨(memG S hS).1, ?_⟩) (fun S => rootMean A S)
+      (trace_ridgeMatrix_le hA hr hrank) G (fun S hS => ⟨(memG S hS).1, ?_⟩) (fun S => rootMean A S)
       (fun S hS => ?_) (fun S hS => ?_)
     · obtain ⟨hcard, -, hμ⟩ := memG S hS
       exact principal_ridgeMatrix_posDef hA hcard hrank hμ

@@ -14,8 +14,8 @@ public import Mathlib.Analysis.Matrix.PosDef
 
 Facts the paper uses without stating them: the expected residual trace is the expectation of the
 trace, the eigenvalue tail `τ_r` of a positive-semidefinite matrix is nonnegative, and `e_r(A) > 0`
-when `r ≤ rank A`, and `τ_r(A) > 0` when `rank A > r` (both open: the number of positive
-eigenvalues is the rank).
+when `r ≤ rank A`. The strict inequality `rank A > r` gives `τ_r(A) > 0` because the number
+of positive eigenvalues equals the rank.
 -/
 
 @[expose] public section

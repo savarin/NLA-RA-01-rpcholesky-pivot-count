@@ -20,7 +20,6 @@ public import Proof.Main
 /-!
 # Proof library
 
-Root module: imports every file under `lean/Proof/`: `Defs`, the supporting `TraceFacts` and
-`Expectation`, one file per paper lemma (`Reduction`, `OccupationBound`, `ConditionalMean`,
-`GaussianSum`, `LikelihoodBound`, `TailBound`), and `Main`.
+The main paper lemmas and their supporting files are imported transitively.
+See `BLUEPRINT.md` for their dependency order and the correspondence with the paper.
 -/
