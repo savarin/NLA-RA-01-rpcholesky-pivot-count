@@ -25,13 +25,14 @@ sources:
   - title: "A linear pivot bound for randomly pivoted Cholesky"
     authors:
       - "Ezzeri Esa"
-    type: "original-proof"
+    type: "manuscript"
     id: "https://github.com/savarin/NLA-RA-01-rpcholesky-pivot-count"
     location: "paper/paper.pdf and the Lean proof in this repository"
-    relationship: "other"
+    relationship: "formalizes"
     author_endorsement: "participated"
     note: >-
-      The paper proves the RA-01 bound with C = 19, and the Lean proof formalizes it in full.
+      The paper proves the RA-01 bound with C = 19 by adapting Heidary's manuscript (listed
+      below), and the Lean proof formalizes it in full.
       GPT 6.3 Astra constructs the proof. Claude Opus 5.5 formalizes it in Lean. The author
       directs the research, verification and exposition. The proof has not been examined in
       depth by human experts; the novelty of its ideas has not been established.
@@ -61,12 +62,15 @@ sources:
     type: "other"
     id: "Submitted manuscript, 29 September 2026, distributed with the catalog entry as RA-01.pdf"
     location: "Sections 2-5 and 7"
-    relationship: "background"
+    relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >-
-      The written proof builds on this manuscript's occupation interpolation,
-      terminal completion and ridge comparison, and includes the arguments it
-      needs.
+      The written proof adapts this manuscript. It specializes the occupation
+      interpolation to exponent 1/2 for the actual pivot orders and uses the
+      terminal completion and ridge comparison, including the arguments it needs.
+      A new summation argument replaces the pointwise optimization of the
+      manuscript's Section 6; this removes the iterated-logarithmic term and
+      gives the linear bound min(n, ⌈19r/ε⌉).
 
 status:
   scope: >-
