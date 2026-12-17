@@ -5,9 +5,11 @@ Usage, from the repository root:   uv run scripts/check_records.py [another repo
 
 It checks the layout (allowed folders, one Comparator configuration, review names) and the README: the title, the
 opening paragraph's catalog sentence, the six sections and their fixed sentences, the counts against the files, and
-that nothing a Verification run covers has changed since its commit (this script itself is not covered: it checks
-only the records). It prints one line per check and exits 1 if any
-fails. In the template itself (title `# math`) the catalog checks are skipped.
+that nothing a Verification run covers has changed since its commit (this script and record_run.py are not covered:
+they check and record, and decide nothing about the proof). It prints one line per check and exits 1 if any
+fails. In the template itself (title `# math`) the catalog checks are skipped. A formalization of a published
+theorem (a folder name with no catalog ID) has no paper/, a Source row and source table in place of the paper's, and
+"Attribution and audience" in place of "Novelty and audience".
 """
 import hashlib
 import json
@@ -24,7 +26,7 @@ TOP = {".github", ".gitignore", "BLUEPRINT.md", "comparator.json", "formalizatio
        "TEMPLATE.md", "verification", "certificates"}
 PAPER = {"README.md", "paper.tex", "paper.pdf", "refs.bib", "style.sty", "figures"}
 SCRIPTS = {"build.py", "check_boundary.py", "check_records.py", "negative_control.sh", "negative-control.json",
-           "run_comparator.sh", "checks"}
+           "record_run.py", "run_comparator.sh", "checks"}
 KINDS = "referee|mathematics-check|reader-test|statement-review|lean-review|records-audit"
 REVIEW = re.compile(rf"^\d{{4}}-\d{{2}}-\d{{2}}-(ai|human)-({KINDS})(-(\d+|round-one))?(\.md)?$")
 COMMANDS = ["lake exe cache get && lake build", "uv run scripts/check_boundary.py", "bash scripts/run_comparator.sh",
@@ -36,6 +38,7 @@ LINKS = {
     "paper_tail_this": "AI checks only; the last read this revision: [reviews/](reviews/README.md)",
     "statement": "; imports only Mathlib; the boundary check passes",
     "proof": "proved, using only the three standard axioms; [BLUEPRINT.md](BLUEPRINT.md) maps each paper step",
+    "proof_formal": "proved, using only the three standard axioms; [BLUEPRINT.md](BLUEPRINT.md) maps each source step",
     "supporting": "Supporting facts have files of their own, listed in [BLUEPRINT.md](BLUEPRINT.md).",
     "checks": "[scripts/checks/](scripts/checks/README.md).",
     "verification": "Each check on record, with its revision and date; full records in [verification/](verification/).",
@@ -115,11 +118,13 @@ def yaml_folded(text, parent, key):
     return " ".join(v for v in (value or []) if v)
 
 
-def layout(files, template):
+def layout(files, template, formal=False):
     tops = {f.split("/")[0] for f in files}
     check(tops <= TOP, f"top-level entries are the template's: extra {sorted(tops - TOP) or 'none'}")
     configs = [f for f in files if "/" not in f and f.startswith("comparator") and f.endswith(".json")]
     check(configs == ["comparator.json"], f"one Comparator configuration: {configs}")
+    if formal:
+        check("paper" not in tops, "no paper/: the theorem's source is published")
     paper = {f.split("/")[1] for f in files if f.startswith("paper/")}
     check(paper <= PAPER, f"paper/ holds only the paper: extra {sorted(paper - PAPER) or 'none'}")
     listed = (ROOT / "scripts/checks/README.md").read_text() if (ROOT / "scripts/checks/README.md").exists() else ""
@@ -140,31 +145,40 @@ def layout(files, template):
         check(any(f.startswith("verification/") for f in files), "verification/ holds the run records")
 
 
-def readme(text, files, template, ident, catalog):
+def readme(text, files, template, ident, catalog, formal=False):
     config = json.loads((ROOT / "comparator.json").read_text())
     names = config["theorem_names"]
     body = strip_comments(text)
     title = body.splitlines()[0]
     if template:
         check(title == "# math", "title of the template")
+    elif formal:
+        check(title.startswith("# ") and len(title) > 2, "title names the theorem")
     else:
         check(title.startswith(f"# {ident}: "), f"title reads `# {ident}: <the catalog's title>`")
+    sections = [h.replace("Novelty", "Attribution") if formal else h for h in SECTIONS]
     heads = re.findall(r"^## (.+)$", body, flags=re.M)
-    check(heads == SECTIONS, f"sections in order: {heads}")
+    check(heads == sections, f"sections in order: {heads}")
     parts = re.split(r"^## .+$", body, flags=re.M)
     intro, sec = parts[0], dict(zip(heads, parts[1:]))
-    if not template:
+    if formal:
+        check("This formalizes " in " ".join(intro.split()), "opening paragraph says \"This formalizes …\"")
+    elif not template:
         want = f"This answers problem {ident.split('-', 1)[1]} of {catalog}"
         check(want in " ".join(intro.split()), f"opening paragraph says \"{want}\"")
-    if heads != SECTIONS:
+    if heads != sections:
         return
 
     status = sec["Status"]
     rows = table(status, "| Part | State |") or []
     labels = [r[0] for r in rows]
-    check(labels[:3] == ["Paper", "Lean statement, `lean/Challenge.lean`", "Lean proof"]
+    first = "Source" if formal else "Paper"
+    check(labels[:3] == [first, "Lean statement, `lean/Challenge.lean`", "Lean proof"]
           and labels[3:] in ([], ["Proof data"]), f"Status rows: {labels}")
-    if len(rows) >= 3:
+    if formal and len(rows) >= 3:
+        check(rows[0][1].endswith("[reviews/](reviews/README.md)") and "statement review" in rows[0][1],
+              "Source row: the source, then its statement review, linking reviews/")
+    if not formal and len(rows) >= 3:
         paper = rows[0][1]
         sha = hashlib.sha256((ROOT / "paper/paper.tex").read_bytes()).hexdigest()[:8]
         head = re.match(r"^(final|placeholder), \d+ pages \(`paper/paper\.tex`, SHA-256 `([0-9a-f]{8})…`\)\. "
@@ -182,13 +196,18 @@ def readme(text, files, template, ident, catalog):
         noun = "theorem" if len(names) == 1 else "theorems"
         check(rows[1][1] == f"{count} {noun}{LINKS['statement']}", f"Lean statement row: \"{count} {noun}…\"")
         check(rows[2][1] == LINKS["proof"], "Lean proof row: fixed form")
-    lemmas = table(status, "| Paper | Lean file | Proof |")
-    check(lemmas is not None, "paper-to-Lean table present")
+    if formal and len(rows) >= 3:
+        count = NUMBERS[len(names)] if len(names) < len(NUMBERS) else str(len(names))
+        noun = "theorem" if len(names) == 1 else "theorems"
+        check(rows[1][1] == f"{count} {noun}{LINKS['statement']}", f"Lean statement row: \"{count} {noun}…\"")
+        check(rows[2][1] == LINKS["proof_formal"], "Lean proof row: fixed form")
+    lemmas = table(status, f"| {first} | Lean file | Proof |")
+    check(lemmas is not None, f"{first.lower()}-to-Lean table present")
     if lemmas:
         proofs = all(r[2] in ("proved", "proved, with the certificate", "paper only") for r in lemmas)
         check(proofs, "Proof column: proved, proved, with the certificate, or paper only")
         check(all((r[1] == "none") == (r[2] == "paper only") for r in lemmas), "paper-only rows have no Lean file")
-        check(lemmas[-1][0].startswith("Theorem") and "`lean/Solution.lean`" in lemmas[-1][1],
+        check((formal or lemmas[-1][0].startswith("Theorem")) and "`lean/Solution.lean`" in lemmas[-1][1],
               "main theorem last, with lean/Solution.lean")
         paths = [p for r in lemmas for p in re.findall(r"`(lean/[^`]+\.lean)`", r[1])]
         missing = [p for p in paths if p not in files]
@@ -241,9 +260,20 @@ def readme(text, files, template, ident, catalog):
                   r"([0-9a-f]{7,40}), so its runs cover every later commit\.", " ".join(ver.split()))
     check(bool(m), "closing sentence names the commit")
     if m:
-        changed = git("diff", "--name-only", m.group(1), "--", *COVERED, ":(exclude)scripts/check_records.py").stdout.split()
+        changed = git("diff", "--name-only", m.group(1), "--", *COVERED, ":(exclude)scripts/check_records.py",
+                      ":(exclude)scripts/record_run.py").stdout.split()
         check(not changed, f"nothing covered has changed since {m.group(1)}: {changed or 'none'}")
 
+    if formal:
+        att = " ".join(sec["Attribution and audience"].split())
+        check(bool(re.match(r"^The theorem is .+?'s \(.+?\); this repository adds a Lean proof", att)),
+              "Attribution opens with the theorem's author and source")
+        notes = yaml_folded((ROOT / "formalization.yaml").read_text(), "automation", "notes")
+        said = re.search(r"([A-Z][^.]*? formalizes it in Lean\. .*?has not been examined in depth by human experts\.)", att)
+        check(bool(said) and said.group(1) in notes, "AI disclosure, word for word as in automation.notes")
+        check("The Lean proof is for readers who know " in att, "audience sentence")
+        check(sec["License"].strip().startswith(LINKS["license"]), "License line")
+        return
     nov = " ".join(sec["Novelty and audience"].split())
     if not template:
         tag = ident.split("-", 1)[1]
@@ -263,10 +293,9 @@ def main():
     m = re.match(r"^([A-Z]+)-([A-Z]{2}-\d{2})", ROOT.name)
     ident = f"{m.group(1)}-{m.group(2)}" if m else ROOT.name
     catalog = CATALOGS.get(m.group(1), m.group(1)) if m else ""
-    if not template and not m:
-        check(False, f"folder name {ROOT.name} starts with <catalog>-<ID>")
-    layout(files, template)
-    readme(text, files, template, ident, catalog)
+    formal = not template and not m
+    layout(files, template, formal)
+    readme(text, files, template, ident, catalog, formal)
     print(f"{len(failures)} failed" if failures else "all records checks pass")
     return 1 if failures else 0
 

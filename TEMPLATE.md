@@ -25,6 +25,7 @@ cleanly into every result repository.
     │
     ├─ CHECKS            scripts/             check_boundary.py · negative_control.sh · run_comparator.sh
     │                                         check_records.py (the records follow this standard)
+    │                                         record_run.py (run the four checks once, save the records)
     │                                         build.py (a capped build) · checks/ (further checks, evidence)
     │                    .github/workflows/   build on every push; Palomar's own check, started by hand
     │                    verification/        the saved records of each check run the README lists
@@ -99,6 +100,7 @@ Nothing in the tree needs renaming. Replace the text in:
     uv run scripts/check_boundary.py       # the boundary rules and the axioms
     bash scripts/run_comparator.sh         # Comparator, as Palomar runs it
     bash scripts/negative_control.sh       # the check is not vacuous
+    uv run scripts/record_run.py           # the four checks once, records saved in verification/
     uv run scripts/check_records.py        # README and layout follow the standard
     cd paper && latexmk -pdf paper.tex     # the PDF; by-products are git-ignored
 
@@ -138,6 +140,16 @@ README by replacing the placeholder text and keeping the comments' wording. Work
 the repository: what a reader needs is in the README, BLUEPRINT, `verification/` and `reviews/`.
 `uv run scripts/check_records.py` checks the layout and the README against the files. Run it before
 each commit that touches the records.
+
+- Commit in this order: first anything a run covers (Lean, Lake files, `comparator.json`, scripts,
+  certificates); then `uv run scripts/record_run.py`, which refuses to start if those files differ
+  from the last commit; then the records, README row included, in a commit of their own. The run
+  then covers exactly what is on the branch.
+- Records name no file a reader cannot open and no path on your machine; `record_run.py` replaces
+  local paths in its outputs with `.` and `~`.
+- Update the catalog-status sentence on the day the catalog's status changes.
+- Before pushing, read the README side by side with one other result repository's. The checker
+  catches broken rules; only a side-by-side read catches a new kind of difference.
 
 ## Submitting to Palomar
 
