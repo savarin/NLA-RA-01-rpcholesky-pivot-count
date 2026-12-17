@@ -24,9 +24,12 @@ cleanly into every result repository.
     │                                         Proof/: Defs.lean · one file per paper lemma · Main.lean
     │
     ├─ CHECKS            scripts/             check_boundary.py · negative_control.sh · run_comparator.sh
-    │                                         build.py (a capped build) · checks/ (numerical evidence)
+    │                                         check_records.py (the records follow this standard)
+    │                                         build.py (a capped build) · checks/ (further checks, evidence)
     │                    .github/workflows/   build on every push; Palomar's own check, started by hand
-    │                    reviews/             independent audits of the paper
+    │                    verification/        the saved records of each check run the README lists
+    │                    reviews/             audits of the paper, one file per audit
+    │                    certificates/        only when the proof uses one: the data and its checker
     │
     └─ PLUMBING          lakefile.toml · lean-toolchain · lake-manifest.json · .gitignore · LICENSE
                          (pinned Lean and Mathlib versions, so a build today matches a build next year)
@@ -91,16 +94,24 @@ Nothing in the tree needs renaming. Replace the text in:
 
     lake exe cache get                     # Mathlib's prebuilt files
     lake build                             # the statement, the library and the Solution
-    python3 scripts/build.py               # the same, with a time cap, for a shared machine
-    python3 scripts/check_boundary.py --challenge-only   # the statement, while proofs are open
-    python3 scripts/check_boundary.py      # the boundary rules and the axioms
+    uv run scripts/build.py                # the same, with a time cap, for a shared machine
+    uv run scripts/check_boundary.py --challenge-only   # the statement, while proofs are open
+    uv run scripts/check_boundary.py       # the boundary rules and the axioms
+    bash scripts/run_comparator.sh         # Comparator, as Palomar runs it
     bash scripts/negative_control.sh       # the check is not vacuous
+    uv run scripts/check_records.py        # README and layout follow the standard
     cd paper && latexmk -pdf paper.tex     # the PDF; by-products are git-ignored
+
+Python scripts run with `uv run`; the ones above need only the standard library. A script that needs a
+package declares it in an inline `# /// script` block, so `uv run` installs it on the fly.
 
 Lake needs its packages as git clones at the pinned revisions. Copying `.lake/packages` from a
 checkout whose packages have no git history makes Lake try to fetch Mathlib again. Comparator
 sandboxes the build with bubblewrap, which exists only on Linux; on a trusted checkout elsewhere, run
 `LOCAL=1 bash scripts/negative_control.sh`.
+
+A sibling result repository on the same pins already has the packages as clones. Copy them with
+`cp -c -R ../<sibling>/.lake/packages .lake/` (on macOS this uses no extra disk); nothing is rebuilt.
 
 ## Writing the Lean proof
 
@@ -112,15 +123,42 @@ sandboxes the build with bubblewrap, which exists only on Linux; on a trusted ch
 - Write down what went wrong or nearly did under "Pitfalls" in `BLUEPRINT.md`, as it happens.
 - Aim the negative control at the heart of the result: weaken the key hypothesis (a threshold d/2
   becoming d), not a triviality.
-- Put numerical sanity checks in `scripts/checks/`. They are evidence, not proof, and the paper says so
-  wherever it cites one.
+- Put numerical sanity checks and any further controls in `scripts/checks/`, each with a line in its
+  README. Numerical checks are evidence, not proof, and the paper says so wherever it cites one.
+- Palomar's rules for every `.lean` file: it declares `module` after its header comment, as the
+  template's files do, and has at most 10,000 lines. Its second checker, NanoDa, fails on one-line
+  alias theorems (`theorem foo := bar` at a new instance) and on heavy definitional unfolding; prove
+  such steps directly.
+
+## Writing the records
+
+Every result repository has the same README: six sections in a fixed order, fixed sentences, and counts
+that match the files. The comments in this template's `README.md` give each rule; write the result's
+README by replacing the placeholder text and keeping the comments' wording. Working notes stay out of
+the repository: what a reader needs is in the README, BLUEPRINT, `verification/` and `reviews/`.
+`uv run scripts/check_records.py` checks the layout and the README against the files. Run it before
+each commit that touches the records.
+
+## Submitting to Palomar
+
+Registration publishes the commit and freezes it for good, so the records must be right first.
+
+1. Run `uv run scripts/check_records.py`. Then have a reader with no context read the records as
+   Palomar's reviewer would: every count, hash, commit and file name against the files; every claim
+   against its evidence; no folder, agent or project name a public reader cannot see.
+2. Make the repository public and run Palomar's preflight (the workflow started by hand); a private
+   repository's runner is too small for it.
+3. Submit the commit. Fix every finding of the review, warnings included, in a new commit and
+   resubmit. Changes you find yourself that are only minor wording or consistency are not worth
+   another round.
 
 ## Taking template updates
 
     git pull template main
 
-Template fixes touch this file, the scripts and the plumbing, and almost never a result's README,
-paper or Lean files, so they merge cleanly.
+Template fixes touch this file, the scripts and the plumbing, and almost never a result's paper or
+Lean files, so they merge cleanly. When the README standard changes, `check_records.py` changes with
+it and says what each result's README must change.
 
 ## Reading order
 
