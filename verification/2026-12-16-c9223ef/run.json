@@ -1,0 +1,41 @@
+{
+  "commit": "c9223ef2d0dd9004888f048917b45e0127d13373",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "started": "2026-12-16T16:42:18-08:00",
+  "machine": "macOS 15.8.2, arm64, Lean on 4 threads",
+  "guard": "each step under a 2-hour, 8 GiB process-group limit",
+  "project_build": "project outputs removed first; Mathlib cache kept",
+  "steps": [
+    {
+      "step": "build",
+      "command": "lake build",
+      "seconds": 25.2,
+      "exit": 0,
+      "peak_gib": 4.5,
+      "jobs": 6295
+    },
+    {
+      "step": "boundary",
+      "command": "uv run --offline scripts/check_boundary.py",
+      "seconds": 9.6,
+      "exit": 0,
+      "peak_gib": 2.3
+    },
+    {
+      "step": "comparator",
+      "command": "env LOCAL=1 bash scripts/run_comparator.sh",
+      "seconds": 75.2,
+      "exit": 0,
+      "peak_gib": 3.4
+    },
+    {
+      "step": "negative-control",
+      "command": "env LOCAL=1 bash scripts/negative_control.sh",
+      "seconds": 107.6,
+      "exit": 0,
+      "peak_gib": 3.4
+    }
+  ],
+  "finished": "2026-12-16T16:45:56-08:00",
+  "passed": true
+}

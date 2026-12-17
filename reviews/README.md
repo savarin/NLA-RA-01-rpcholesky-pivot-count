@@ -3,7 +3,7 @@
 Audits of the written proof in `paper/`. Catalogs and registries ask who checked the
 argument; this folder is the answer.
 
-One file per audit, named `<yyyy-mm-dd>-<reviewer>.md`. Each says, in this order:
+One file per audit, named `<yyyy-mm-dd>-ai-<kind>[-<n>].md` after what was checked. Each says, in this order:
 
 1. **Verdict**, in one line: correct, correct after fixes, or gap found.
 2. **What was read**: the file, its revision and its SHA-256.
@@ -20,8 +20,8 @@ An example verdict line:
 
 | Audit | Read | Verdict |
 |---|---|---|
-| [AI review](2026-12-12-ai-review.md), 12-12 | written proof, before the paper | correct |
-| [Line-by-line review](2026-12-12-trace-review.md), 12-12 | the same | correct |
+| [Referee report 1](2026-12-12-ai-referee-1.md), 12-12 | written proof, before the paper | correct |
+| [Referee report 2, line by line](2026-12-12-ai-referee-2.md), 12-12 | the same | correct |
 | [Mathematics check](2026-12-13-ai-mathematics-check.md), 12-13, by the agent that assembled the revision | merged paper (`e8f9a869…`) | correct after fixes |
 | [Reader test, round one](2026-12-13-ai-reader-test-round-one.md), 12-13, by the same agent | merged paper | 5 gaps, fixed |
 | [Reader test 1](2026-12-13-ai-reader-test-1.md), 12-13 | round two, first cut (`17722d51…`) | 2 gaps, fixed |
@@ -36,3 +36,6 @@ checked: `merged-e8f9a869.tex`, `round-two-first-cut-17722d51.tex` and `round-tw
 The last was rebuilt from the later round-two copy by removing the paragraph added after
 Theorem 1.2; its SHA-256 matches. Comments in these copies may name working files this repository
 does not hold. The written proof the two 12-12 reviews read (`RA-01.tex`) is not included.
+
+The two 12-12 referee reports were named `2026-12-12-ai-review.md` and `2026-12-12-trace-review.md` until 2026-12-16,
+when the file names were brought in line with the template; their contents are unchanged.

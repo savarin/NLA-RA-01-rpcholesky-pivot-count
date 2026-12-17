@@ -1,0 +1,11 @@
+=== Palomar package preflight ===
+[1/5] PASS: closed Comparator schema; 1 theorems, zero definition holes
+[2/5] PASS: lean/Challenge.lean: 72 lines, 3267 bytes; direct imports permitted
+[3/5] Building Challenge and Solution ...
+      PASS: both modules build
+[4/5] PASS: v0.4 metadata has required publication fields
+      NLA.RA01.rpcholesky_universal_pivot_count: ['Classical.choice', 'Quot.sound', 'propext']
+[5/5] PASS: selected declarations use only permitted axioms
+=== PREFLIGHT PASSED ===
+Next release gate: protected Comparator/NanoDa run.
+slot.py: exit, exit 0, peak 2.3 GiB, cleanup complete
